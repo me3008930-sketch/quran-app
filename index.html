@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>অফলাইন আল-কুরআন অ্যাপ</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .app-container {
+            background-color: #ffffff;
+            max-width: 600px;
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 25px;
+            box-sizing: border-box;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #2e7d32;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #2e7d32;
+            margin: 0;
+            font-size: 24px;
+        }
+        .selector-box {
+            margin: 15px 0;
+        }
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #2e7d32;
+            font-size: 16px;
+            background-color: #f9f9f9;
+        }
+        .ayat-card {
+            background-color: #f9f9f9;
+            border-left: 5px solid #4caf50;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+        .ayat-number {
+            display: inline-block;
+            background-color: #2e7d32;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        .arabic {
+            font-size: 28px;
+            text-align: right;
+            direction: rtl;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.8;
+        }
+        .meaning {
+            font-size: 16px;
+            color: #1a237e;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>আল-কুরআন (১০০% অফলাইন অ্যাপ)</h1>
+        <p>কোনো ইন্টারনেট কানেকশন লাগবে না</p>
+    </div>
+
+    <div class="selector-box">
+        <select id="surahSelect" onchange="showSurah()">
+            <option value="">-- একটি সূরা নির্বাচন করুন --</option>
+        </select>
+    </div>
+
+    <div id="ayatContainer"></div>
+</div>
+
+<script>
+let fullQuranData = null;
+
+// গিটহাবের নিজের ফোল্ডারে থাকা quran.json ফাইল থেকে অফলাইনে ডাটা রিড করবে
+async function loadOfflineQuran() {
+    try {
+        const response = await fetch('quran.json'); 
+        fullQuranData = await response.json();
+        
+        const select = document.getElementById("surahSelect");
+        fullQuranData.surahs.forEach(surah => {
+            const option = document.createElement("option");
+            option.value = surah.number;
+            option.textContent = `${surah.number}. ${surah.name_bangla} (${surah.name_arabic})`;
+            select.appendChild(option);
+        });
+    } catch (error) {
+        alert("quran.json ফাইলটি লোড হচ্ছে না! আমরা পরের ধাপে এই ফাইলটি যোগ করব।");
+    }
+}
+
+function showSurah() {
+    const surahNumber = document.getElementById("surahSelect").value;
+    const container = document.getElementById("ayatContainer");
+    container.innerHTML = "";
+
+    if (!surahNumber) return;
+
+    const selectedSurah = fullQuranData.surahs.find(s => s.number == surahNumber);
+
+    selectedSurah.ayyahs.forEach(ayah => {
+        container.innerHTML += `
+            <div class="ayat-card">
+                <div class="ayat-number">আয়াত: ${ayah.numberInSurah}</div>
+                <div class="arabic">${ayah.text_arabic}</div>
+                <div class="meaning"><strong>অর্থ:</strong> ${ayah.text_bangla}</div>
+            </div>
+        `;
+    });
+}
+
+loadOfflineQuran();
+</script>
+
+</body>
+</html>
